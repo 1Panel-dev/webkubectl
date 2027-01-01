@@ -287,36 +287,37 @@ func (server *Server) handleKubeConfigApi(w http.ResponseWriter, r *http.Request
 	w.Header().Set("Content-Type", "application/json;charset=utf-8")
 	if !strings.EqualFold(r.Method, "POST") {
 		result.Message = "Method Not Allowed"
+		w.Header().Set("Allow", http.MethodPost)
+		w.WriteHeader(http.StatusMethodNotAllowed)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(405)
 		return
 	}
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		fmt.Printf("read body err, %v\n", err)
 		result.Message = "Invalid Request Body"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	var request KubeConfigRequest
 	if err = json.Unmarshal(body, &request); err != nil {
 		fmt.Printf("Unmarshal err, %v\n", err)
 		result.Message = "Invalid Request Body"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	if len(request.KubeConfig) < 10 {
 		result.Message = "Invalid Kube Config"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	if _, base64err := base64.StdEncoding.DecodeString(request.KubeConfig); base64err != nil {
 		result.Message = "Invalid Base64 Content"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 
@@ -345,37 +346,38 @@ func (server *Server) handleKubeTokenApi(w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Content-Type", "application/json;charset=utf-8")
 	if !strings.EqualFold(r.Method, "POST") {
 		result.Message = "Method Not Allowed"
+		w.Header().Set("Allow", http.MethodPost)
+		w.WriteHeader(http.StatusMethodNotAllowed)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(405)
 		return
 	}
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		fmt.Printf("read body err, %v\n", err)
 		result.Message = "Invalid Request Body"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	var request KubeTokenRequest
 	if err = json.Unmarshal(body, &request); err != nil {
 		fmt.Printf("Unmarshal err, %v\n", err)
 		result.Message = "Invalid Request Body"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	if !strings.HasPrefix(request.ApiServer, "http") {
 		result.Message = "Invalid ApiServer"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 
 	if len(request.Token) < 10 {
 		result.Message = "Invalid Bearer Token"
+		w.WriteHeader(http.StatusNotAcceptable)
 		json.NewEncoder(w).Encode(result)
-		w.WriteHeader(406)
 		return
 	}
 	//fmt.Printf("%+v", requst)
